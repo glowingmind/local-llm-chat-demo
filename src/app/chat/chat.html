@@ -1,0 +1,138 @@
+<mat-sidenav-container class="chat-sidenav-container">
+  <mat-sidenav #sidenav 
+               [mode]="isHandset() ? 'over' : 'side'" 
+               [opened]="!isHandset()" 
+               class="chat-sidenav">
+    <div class="sidenav-header">
+      <div class="header-top-row" *ngIf="isHandset()">
+        <button mat-icon-button (click)="sidenav.close()" class="close-sidenav-btn">
+          <mat-icon>close</mat-icon>
+        </button>
+        <span class="header-title">Menu</span>
+        <div class="spacer"></div>
+        <button mat-icon-button (click)="themeService.toggleTheme()" matTooltip="Toggle theme">
+          <mat-icon>{{ themeService.isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+      </div>
+      <div class="header-top-row" *ngIf="!isHandset()">
+        <span class="header-title">Local Model Chat</span>
+        <div class="spacer"></div>
+        <button mat-icon-button (click)="themeService.toggleTheme()" matTooltip="Toggle theme">
+          <mat-icon>{{ themeService.isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+      </div>
+
+      <div class="user-info-row">
+        <div class="user-info">
+          <mat-icon>account_circle</mat-icon>
+          <span>{{ authService.currentUser()?.username }}</span>
+        </div>
+        <button mat-icon-button (click)="logout()" matTooltip="Logout">
+          <mat-icon>logout</mat-icon>
+        </button>
+      </div>
+
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search chats...</mat-label>
+        <input matInput [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event); onSearch()" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+      <button mat-flat-button color="primary" class="new-chat-btn" (click)="startNewChat()">
+        <mat-icon>add</mat-icon> New Chat
+      </button>
+
+      <mat-form-field appearance="outline" class="model-select-field">
+        <mat-label>Model</mat-label>
+        <mat-select [ngModel]="selectedModel()" (ngModelChange)="selectedModel.set($event)">
+          @for (model of models(); track model.name) {
+            <mat-option [value]="model.name">{{ model.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix>psychology</mat-icon>
+      </mat-form-field>
+    </div>
+    <mat-nav-list class="session-list">
+      @for (session of sessions(); track session.id) {
+        <a mat-list-item (click)="selectSession(session)" [class.active]="currentSession()?.id === session.id" [matTooltip]="session.title">
+          <mat-icon matListItemIcon>chat</mat-icon>
+          <div matListItemTitle class="session-title">{{ session.title }}</div>
+          <div matListItemLine class="session-date">{{ session.updated_at | date:'MM/dd HH:mm' }}</div>
+          <button matListItemMeta mat-icon-button (click)="deleteSession($event, session)" matTooltip="Delete chat" color="warn">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar color="primary" *ngIf="isHandset()" class="mobile-toolbar">
+      <button mat-icon-button (click)="sidenav.toggle()">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span>Local Model Chat</span>
+    </mat-toolbar>
+    <div class="chat-container">
+      <mat-card class="chat-card">
+        <mat-card-header>
+          <mat-card-title>
+            @if (editingTitle()) {
+              <div class="edit-title-container">
+                <mat-form-field appearance="outline" class="edit-title-field">
+                  <input matInput [ngModel]="newTitle()" (ngModelChange)="newTitle.set($event)" (keyup.enter)="saveTitle()" (keyup.escape)="editingTitle.set(false)" autofocus>
+                </mat-form-field>
+                <button mat-icon-button (click)="saveTitle()">
+                  <mat-icon>check</mat-icon>
+                </button>
+                <button mat-icon-button (click)="editingTitle.set(false)">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            } @else {
+              <div class="title-display" (click)="startEditingTitle()">
+                {{ currentSession()?.title || 'New Chat' }}
+                @if (currentSession()) {
+                  <mat-icon class="edit-icon">edit</mat-icon>
+                }
+              </div>
+            }
+          </mat-card-title>
+          <div class="spacer"></div>
+        </mat-card-header>
+
+        <mat-card-content class="message-list" #scrollMe [@listAnimation]="messages().length">
+          @if (messages().length === 0) {
+            <div class="empty-state">
+              <mat-icon>chat_bubble_outline</mat-icon>
+              <p>Start a new conversation with the AI.</p>
+            </div>
+          }
+          @for (message of messages(); track $index) {
+            <div class="message-wrapper" [class.user-wrapper]="message.role === 'user'">
+              <div class="message-bubble" [class]="message.role">
+                <div class="role-label">{{ message.role === 'user' ? authService.currentUser()?.username : (message.model || 'AI') }}</div>
+                <div class="content" [innerHTML]="message.content | markdown"></div>
+              </div>
+            </div>
+          }
+          @if (isTyping()) {
+            <mat-progress-bar mode="indeterminate" class="typing-indicator"></mat-progress-bar>
+          }
+        </mat-card-content>
+
+        <mat-card-actions class="input-area">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Type your message...</mat-label>
+            <input matInput [ngModel]="newMessage()" (ngModelChange)="newMessage.set($event)" 
+                   (keyup.enter)="sendMessage()" [disabled]="isTyping()" />
+            <button mat-icon-button matSuffix (click)="sendMessage()" [disabled]="!newMessage().trim() || isTyping()" color="primary">
+              <mat-icon>send</mat-icon>
+            </button>
+          </mat-form-field>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+

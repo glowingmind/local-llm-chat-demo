@@ -1,16 +1,39 @@
-# LlmChatDemo
+# LocalLlmChatDemo
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.8.
+This project is a sophisticated LLM-powered chat interface built with Angular and Express, designed to work with a local Ollama instance.
 
-## Development server
+## 🐳 Docker Deployment (Recommended)
 
-To start a local development server, run:
+The easiest way to run the application is using Docker. This ensures all dependencies (including the database) are handled automatically.
 
-```bash
-ng serve
-```
+### Prerequisites
+- [Docker and Docker Compose](https://docs.docker.com/get-docker/) installed.
+- [Ollama](https://ollama.com/) installed and running on your host machine.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### Running the App
+1. **Allow Docker to access your local Ollama**:
+   Ollama must be configured to listen on all interfaces. On Linux (systemd):
+   - Run `sudo systemctl edit ollama.service`
+   - Add the following block at the top:
+     ```ini
+     [Service]
+     Environment="OLLAMA_HOST=0.0.0.0"
+     ```
+   - Reload and restart: `sudo systemctl daemon-reload && sudo systemctl restart ollama`
+
+2. **Start the containers**:
+   ```bash
+   docker compose up -d
+   ```
+
+3. **Access the application**:
+   Open your browser to [http://localhost:9999](http://localhost:9999).
+
+---
+
+## 🛠️ Development Setup
+
+If you want to contribute to the code, follow these steps to set up your local development environment.
 
 ## Code scaffolding
 
@@ -53,6 +76,27 @@ ng e2e
 ```
 
 Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+
+## 🏢 Architecture
+
+- **Frontend**: Angular 21 (Material Design, Highlight.js for code snippets, Marked for markdown)
+- **Backend**: Express.js (TypeScript)
+- **Database**: SQLite (via `better-sqlite3`)
+- **LLM Engine**: Ollama (Running on host machine for GPU performance)
+
+## 📁 Project Structure
+
+- `src/app/`: Angular components and services.
+- `server/`: Express server, authentication logic, and SQLite database schema.
+- `public/`: Static assets.
+
+## 🤝 Contributing
+
+1. Fork the project.
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`).
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`).
+4. Push to the branch (`git push origin feature/AmazingFeature`).
+5. Open a Pull Request.
 
 ## Additional Resources
 

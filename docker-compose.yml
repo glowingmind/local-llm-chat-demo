@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "9999:9999"
+    environment:
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - PORT=9999
+      - DATABASE_PATH=/app/data/chat.db
+    volumes:
+      - chat-data:/app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  chat-data:

@@ -8,5 +8,5 @@ import { RouterOutlet } from '@angular/router';
   styleUrl: './app.scss'
 })
 export class App {
-  protected readonly title = signal('llm-chat-demo');
+  protected readonly title = signal('local-llm-chat-demo');
 }
